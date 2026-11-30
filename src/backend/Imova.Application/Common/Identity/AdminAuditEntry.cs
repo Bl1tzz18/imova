@@ -10,6 +10,8 @@ public sealed class AdminAuditEntry
     public const string VerifyAgency = "VerifyAgency";
     public const string UnverifyAgency = "UnverifyAgency";
     public const string DeleteAgency = "DeleteAgency";
+    public const string MarkFoundingPartner = "MarkFoundingPartner";
+    public const string UnmarkFoundingPartner = "UnmarkFoundingPartner";
 
     // Stated in the privacy policy.
     public static readonly TimeSpan IpKeepFor = TimeSpan.FromDays(365);
@@ -23,7 +25,8 @@ public sealed class AdminAuditEntry
     // The account acted on (GrantAdmin); null for an action on an agency.
     public Guid? TargetUserId { get; set; }
 
-    // The agency acted on (VerifyAgency / UnverifyAgency); null otherwise.
+    // The agency acted on (VerifyAgency / UnverifyAgency / DeleteAgency / (Un)MarkFoundingPartner);
+    // null otherwise.
     public Guid? TargetAgencyId { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

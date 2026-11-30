@@ -8,6 +8,7 @@ import { BackLink } from "@/components/layout/BackLink";
 import { AutoSubmitForm } from "@/components/agency/AutoSubmitForm";
 import { ExpandableText } from "@/components/agency/ExpandableText";
 import { LinkPagination } from "@/components/agency/LinkPagination";
+import { FoundingPartnerBadge } from "@/components/agency/FoundingPartnerBadge";
 import { VerifiedBadge } from "@/components/agency/VerifiedBadge";
 import { ContactActions } from "@/components/property/ContactActions";
 import { PropertyCard } from "@/components/property/PropertyCard";
@@ -165,7 +166,12 @@ export default async function AgencyPage({ params, searchParams }: PageProps) {
                 <h1 className="font-hero text-2xl font-extrabold leading-tight text-ink-950 [overflow-wrap:anywhere] sm:text-3xl">
                   {agency.name}
                 </h1>
-                {agency.isVerified && <VerifiedBadge label className="mt-2" />}
+                {(agency.isVerified || agency.isFoundingPartner) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {agency.isFoundingPartner && <FoundingPartnerBadge />}
+                    {agency.isVerified && <VerifiedBadge label />}
+                  </div>
+                )}
                 <p className="mt-2 text-sm text-ink-600">
                   {[agency.raionName, t("onImovaSince", { date: formatMonthYear(agency.createdAt, locale) })]
                     .filter(Boolean)

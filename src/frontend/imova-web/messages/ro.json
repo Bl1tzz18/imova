@@ -45,7 +45,7 @@
     "verified": "Verificată",
     "verifiedTooltip": "Agenție verificată de IMOVA",
     "directoryTitle": "Agenții imobiliare",
-    "directoryIntro": "Agențiile care publică pe IMOVA, cu anunțurile lor active. Cele verificate de echipa noastră apar primele.",
+    "directoryIntro": "Agențiile care publică pe IMOVA, cu anunțurile lor active. Partenerii fondatori apar primii în primul lor an pe IMOVA, apoi agențiile verificate de echipa noastră.",
     "directoryMetaTitle": "Agenții imobiliare din Moldova — IMOVA",
     "directoryMetaDescription": "Găsește o agenție imobiliară din Moldova: agențiile de pe IMOVA, cu anunțurile lor active și datele de contact.",
     "searchLabel": "Caută o agenție",
@@ -83,7 +83,9 @@
     "showAllListings": "Vezi toate anunțurile agenției",
     "listingsError": "Anunțurile agenției nu au putut fi încărcate.",
     "seeAllListings": "Vezi toate anunțurile agenției",
-    "seeAllListingsCount": "Vezi toate anunțurile agenției ({count})"
+    "seeAllListingsCount": "Vezi toate anunțurile agenției ({count})",
+    "foundingPartner": "Partener fondator",
+    "foundingPartnerTooltip": "Una dintre primele agenții partenere IMOVA"
   },
   "PropertyType": {
     "Apartment": "Apartament",
@@ -2156,7 +2158,11 @@
     "deleteNameLabel": "Scrie numele agenției ca să confirmi: {name}",
     "deleteConfirm": "Șterge agenția",
     "deleting": "Se șterge…",
-    "empty": "Nicio agenție nu corespunde căutării."
+    "empty": "Nicio agenție nu corespunde căutării.",
+    "markFoundingPartner": "Fă partener fondator",
+    "removeFoundingPartner": "Retrage „Partener fondator”",
+    "removeFoundingPartnerTitle": "Retragi „Partener fondator” pentru {name}?",
+    "removeFoundingPartnerBody": "Agenția pierde insigna „Partener fondator” și nu mai apare prima în lista de agenții."
   },
   "Meta": {
     "siteTitle": "IMOVA — Imobiliare în Moldova",

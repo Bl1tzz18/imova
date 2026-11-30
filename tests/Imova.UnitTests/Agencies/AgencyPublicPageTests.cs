@@ -14,6 +14,7 @@ public class AgencyPublicPageTests : IAsyncDisposable
 {
     private readonly ImovaDbContext _db = TestDbContextFactory.Create();
     private readonly FakeBlobStorageService _blobs = new();
+    private readonly ManualTimeProvider _clock = new(new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero));
     private readonly Guid _ownerId = Guid.NewGuid();
 
     public ValueTask DisposeAsync() => _db.DisposeAsync();
@@ -48,7 +49,7 @@ public class AgencyPublicPageTests : IAsyncDisposable
 
     private Task<Imova.Contracts.Common.PagedResult<AgencyCardDto>> DirectoryAsync(
         string? q = null, Guid? raionId = null, bool verifiedOnly = false, int page = 1, int pageSize = 24) =>
-        new GetAgencyDirectoryHandler(_db, _blobs).Handle(
+        new GetAgencyDirectoryHandler(_db, _blobs, _clock).Handle(
             new GetAgencyDirectoryQuery(q, raionId, verifiedOnly, page, pageSize), CancellationToken.None);
 
     private readonly FakeAgencyCounters _counters = new();
@@ -157,6 +158,35 @@ public class AgencyPublicPageTests : IAsyncDisposable
         Assert.Equal([verified.Id, big.Id, small.Id, alpha.Id], result.Items.Select(a => a.Id));
         Assert.Equal([0, 3, 1, 0], result.Items.Select(a => a.ActiveListingCount));
         Assert.Equal(4, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task Directory_FoundingPartnersFirst_EvenBeforeVerifiedAgenciesWithMoreListings()
+    {
+        var verified = AddAgency("Alfa Imobil", verified: true);
+        var founder = AddAgency("Zeta Imobil");
+        founder.MarkFoundingPartner(_clock.GetUtcNow().AddMonths(-11));
+        AddListings(verified, active: 5);
+        await _db.SaveChangesAsync();
+
+        var result = await DirectoryAsync();
+
+        Assert.Equal([founder.Id, verified.Id], result.Items.Select(a => a.Id));
+        Assert.Equal([true, false], result.Items.Select(a => a.IsFoundingPartner));
+    }
+
+    [Fact]
+    public async Task Directory_AFoundingPartnerComesFirstFor12Months_ThenKeepsOnlyTheBadge()
+    {
+        var verified = AddAgency("Alfa Imobil", verified: true);
+        var founder = AddAgency("Zeta Imobil");
+        founder.MarkFoundingPartner(_clock.GetUtcNow().AddMonths(-Agency.FoundingPartnerFirstForMonths).AddDays(-1));
+        await _db.SaveChangesAsync();
+
+        var result = await DirectoryAsync();
+
+        Assert.Equal([verified.Id, founder.Id], result.Items.Select(a => a.Id));
+        Assert.Equal([false, true], result.Items.Select(a => a.IsFoundingPartner));
     }
 
     [Fact]

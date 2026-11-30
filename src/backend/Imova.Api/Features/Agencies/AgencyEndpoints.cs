@@ -310,6 +310,13 @@ public static class AgencyEndpoints
         admin.MapPost("/{id:guid}/unverify", (Guid id, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
             SetVerifiedAsync(id, verified: false, user, sender, ct));
 
+        // Founding partners: first in the directory, with a badge (audited).
+        admin.MapPost("/{id:guid}/founding-partner", (Guid id, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+            SetFoundingPartnerAsync(id, foundingPartner: true, user, sender, ct));
+
+        admin.MapPost("/{id:guid}/not-founding-partner", (Guid id, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+            SetFoundingPartnerAsync(id, foundingPartner: false, user, sender, ct));
+
         // Delete for good, with its exact name and a reason (emailed to the members, audited). Same
         // removal as an Owner's delete: its listings become their authors' private listings.
         admin.MapDelete("/{id:guid}", async (
@@ -345,4 +352,10 @@ public static class AgencyEndpoints
 
     private static async Task<IResult> SetVerifiedAsync(Guid id, bool verified, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
         await sender.Send(new SetAgencyVerifiedCommand(id, user.GetUserId(), verified), ct) ? Results.NoContent() : Results.NotFound();
+
+    private static async Task<IResult> SetFoundingPartnerAsync(
+        Guid id, bool foundingPartner, ClaimsPrincipal user, ISender sender, CancellationToken ct) =>
+        await sender.Send(new SetAgencyFoundingPartnerCommand(id, user.GetUserId(), foundingPartner), ct)
+            ? Results.NoContent()
+            : Results.NotFound();
 }

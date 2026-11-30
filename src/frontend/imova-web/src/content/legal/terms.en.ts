@@ -96,7 +96,7 @@ export const termsEn: LegalDocument = {
       id: "content",
       heading: "Your content",
       blocks: [
-        "The texts and photos you publish remain yours. You give us a non-exclusive, free, worldwide licence to host, show, resize and crop them (for example for thumbnails) on IMOVA, in search results, in email and Telegram alerts and in the previews of shared links. The licence lasts as long as the content is on IMOVA, plus the time it remains in backups.",
+        "The texts and photos you publish remain yours. You give us a non-exclusive, free, worldwide licence to host, show, resize and crop them (for example for thumbnails) on IMOVA, in search results, in email and Telegram alerts, in the previews of shared links and in the materials we use to promote IMOVA, including posts and ads on social networks (for example Facebook, Instagram or TikTok). If you don't want your listings to appear in such materials, write to us at [contact@imova.md](mailto:contact@imova.md) and we won't use them in new materials. The licence lasts as long as the content is on IMOVA, plus the time it remains in backups.",
         "IMOVA's name, logo and design belong to us. All other content belongs to whoever published it.",
       ],
     },
