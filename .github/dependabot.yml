@@ -34,10 +34,9 @@ updates:
       # when the Azure SDK moves.
       - dependency-name: "@opentelemetry/api"
       - dependency-name: "@opentelemetry/api-logs"
-      # Major versions of the framework and the test runner are migrations, done on purpose.
-      - dependency-name: "next"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "vitest"
+      # Major versions are migrations (Next, TypeScript, Vitest, the SignalR client that pairs with
+      # the .NET server, …), done on purpose on their own branch — never as a weekly bump.
+      - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker

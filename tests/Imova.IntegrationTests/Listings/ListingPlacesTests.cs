@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Imova.Application.Features.Listings.GetListingPlaces;
 using Imova.Contracts.Listings;
 using Imova.Contracts.Locations;
 using Imova.IntegrationTests.TestSupport;
@@ -9,6 +10,7 @@ namespace Imova.IntegrationTests.Listings;
 
 // GET /api/v1/listings/places — the home page's map. Works in a locality picked at random (not in
 // the first raioane, which other tests' listings default to), so only this test's listings are there.
+// Never in Bălți or Bender: a municipality counts as one place, not per locality (ListingPlaces).
 public class ListingPlacesTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
     private readonly WebApplicationFactory<Program> _factory = ListingApi.Configure(factory);
@@ -21,7 +23,7 @@ public class ListingPlacesTests(WebApplicationFactory<Program> factory) : IClass
         var anonymous = _factory.CreateClient();
 
         var raioane = (await anonymous.GetFromJsonAsync<List<RaionDto>>("/api/v1/locations/raioane"))!
-            .Where(r => r.LocalityLabel == "Localitate").Skip(2).ToList();
+            .Where(r => r.LocalityLabel == "Localitate" && !ListingPlaces.IsMunicipality(r.Code)).Skip(2).ToList();
         var raion = raioane[Random.Shared.Next(raioane.Count)];
         var localitati = (await anonymous.GetFromJsonAsync<List<LocalitateDto>>($"/api/v1/locations/raioane/{raion.Id}/localitati"))!;
         var localitate = localitati[Random.Shared.Next(localitati.Count)];
