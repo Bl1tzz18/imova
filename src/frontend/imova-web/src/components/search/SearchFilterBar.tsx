@@ -31,7 +31,7 @@ function CountBadge({ count }: { count: number }) {
 // the search; how the results are shown (list/map, sorting) is the ResultsToolbar's, under it.
 // Desktop: the filters people change most — transaction, type, location, price — each one click
 // away, "Mai multe filtre" for the type's detailed filters (a side drawer) and reset. Phone: the
-// location typeahead on top, then price, "Filtre" (a full-screen sheet with every filter) and the
+// location typeahead on top, then sale/rent, then price, "Filtre" (a full-screen sheet with every filter) and the
 // list/map switch (the toolbar row has only room for the count and sorting there).
 export function SearchFilterBar({ totalCount }: { totalCount: number }) {
   const t = useTranslations("Search");
@@ -112,13 +112,15 @@ export function SearchFilterBar({ totalCount }: { totalCount: number }) {
           {reset}
         </div>
 
-        {/* Phone: where (typeahead) on its own row, then price, every other filter and the list/map
-            switch (wider screens have that one in the results toolbar under the bar). No reset
+        {/* Phone: where (typeahead) on its own row, then sale/rent across the full width (the choice
+            that changes the results most, so it isn't buried in the sheet), then price, every other
+            filter and the list/map switch (wider screens have that one in the results toolbar under the bar). No reset
             button here — it doesn't fit beside a set price at 390px; the sheet's footer and the
             applied-filter chips under the bar clear filters. The price takes what's left and
             shortens its text. */}
         <div className="w-full space-y-2 lg:hidden">
           <LocationSearchField />
+          <TransactionToggle className="w-full" />
           <div className="flex items-center gap-2">
             <div className="min-w-0">{pricePopover("w-[min(340px,calc(100vw-2rem))]", "max-w-full")}</div>
             <button

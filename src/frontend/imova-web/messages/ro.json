@@ -147,8 +147,9 @@
     "title": "Vezi anunțurile din fiecare oraș",
     "text": "Toată Moldova pe o hartă, cu prețul pe fiecare anunț. Apasă pe un oraș și vezi ce e în zonă.",
     "button": "Deschide harta",
-    "mapLabel": "Harta Moldovei: anunțuri pe raioane",
-    "spotLabel": "{place}: {count, plural, one {# anunț} few {# anunțuri} other {# de anunțuri}}"
+    "mapLabel": "Harta Moldovei: anunțuri pe localități",
+    "spotLabel": "{place}: {count, plural, one {# anunț} few {# anunțuri} other {# de anunțuri}}",
+    "topPlaces": "Cele mai multe anunțuri"
   },
   "SearchPage": {
     "resultsCount": "{count, plural, one {# anunț găsit} few {# anunțuri găsite} other {# de anunțuri găsite}}"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { siTelegram } from "simple-icons";
+import { CheckboxControl } from "@/components/ui/Checkbox";
 import { cn } from "@/lib/utils/cn";
 import { toggleAlertChannel, type AlertChannels } from "@/lib/savedSearches/savedSearch";
 
@@ -69,19 +70,7 @@ export function AlertChannelRows({
 
   // The ticked state is drawn on the row; the real checkbox stays for keyboard and screen readers.
   const checkbox = (channel: keyof AlertChannels, label: string) => (
-    <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
-      <input
-        type="checkbox"
-        aria-label={label}
-        checked={channels[channel]}
-        disabled={disabled}
-        onChange={() => toggle(channel)}
-        className="peer absolute inset-0 cursor-pointer appearance-none rounded-[6px] border-[1.5px] border-ink-300 bg-white transition-colors checked:border-brand-600 checked:bg-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:cursor-default disabled:opacity-60"
-      />
-      <svg viewBox="0 0 24 24" className="pointer-events-none relative hidden h-3.5 w-3.5 peer-checked:block" fill="none" stroke="white" strokeWidth="3" aria-hidden>
-        <path d="m5 12.5 4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </span>
+    <CheckboxControl aria-label={label} checked={channels[channel]} disabled={disabled} onChange={() => toggle(channel)} />
   );
 
   const connectClass =
@@ -91,7 +80,7 @@ export function AlertChannelRows({
     <div role="group" aria-label={t("channelsLabel")}>
       <p className="mb-1.5 text-sm font-medium text-ink-700">{t("channelsLabel")}</p>
       <div className="overflow-hidden rounded-xl border border-ink-100 bg-white">
-        <label className={cn("flex items-center gap-3 px-3 py-2.5", !disabled && "cursor-pointer hover:bg-ink-50/60")}>
+        <label className={cn("group flex items-center gap-3 px-3 py-2.5", !disabled && "cursor-pointer hover:bg-ink-50/60")}>
           {checkbox("email", t("channelEmail"))}
           <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-50 text-ink-600">
             <MailIcon />
@@ -105,7 +94,7 @@ export function AlertChannelRows({
         {telegram.available && (
           <div className="border-t border-ink-100">
             {telegram.connected ? (
-              <label className={cn("flex items-center gap-3 px-3 py-2.5", !disabled && "cursor-pointer hover:bg-ink-50/60")}>
+              <label className={cn("group flex items-center gap-3 px-3 py-2.5", !disabled && "cursor-pointer hover:bg-ink-50/60")}>
                 {checkbox("telegram", t("channelTelegram"))}
                 <TelegramBadge />
                 <span className="min-w-0 flex-1">

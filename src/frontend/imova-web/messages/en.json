@@ -147,8 +147,9 @@
     "title": "See the listings in every town",
     "text": "All of Moldova on one map, with the price on every listing. Tap a town to see what's in the area.",
     "button": "Open the map",
-    "mapLabel": "Map of Moldova: listings by district",
-    "spotLabel": "{place}: {count, plural, one {# listing} other {# listings}}"
+    "mapLabel": "Map of Moldova: listings by town",
+    "spotLabel": "{place}: {count, plural, one {# listing} other {# listings}}",
+    "topPlaces": "Most listings"
   },
   "SearchPage": {
     "resultsCount": "{count, plural, one {# listing found} other {# listings found}}"

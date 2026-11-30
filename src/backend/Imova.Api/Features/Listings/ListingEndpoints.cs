@@ -1,7 +1,7 @@
 using Imova.Api.Features.Listings.CreateListing;
 using Imova.Api.Features.Listings.DeleteListing;
 using Imova.Api.Features.Listings.GetListingById;
-using Imova.Api.Features.Listings.GetListings;
+using Imova.Api.Features.Listings.GetListingPlaces;
 using Imova.Api.Features.Listings.GetMyListings;
 using Imova.Api.Features.Listings.GetPendingReviewListings;
 using Imova.Api.Features.Listings.GetSimilarListings;
@@ -19,8 +19,8 @@ public static class ListingEndpoints
 {
     public static void MapListingEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGetListings();
         app.MapSearchListings();
+        app.MapGetListingPlaces();
         app.MapGetListingById();
         app.MapGetSimilarListings();
         app.MapListingVisitorEndpoints();

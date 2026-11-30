@@ -36,7 +36,7 @@ using Imova.Application.Features.Agencies.Invitations;
 using Imova.Application.Features.Agencies.Stats;
 using Imova.Application.Features.Auth;
 using Imova.Application.Features.Auth.Sessions;
-using Imova.Application.Features.Listings.GetListings;
+using Imova.Application.Features.Listings.GetListingPlaces;
 using Imova.Application.Features.Listings.SearchListings;
 using Imova.Application.Features.Listings.GetSimilarListings;
 using Imova.Application.Features.Listings.Visitors;
@@ -363,13 +363,13 @@ builder.Services.AddSingleton<IExchangeRateProvider, ConfiguredExchangeRateProvi
 
 builder.Services.AddMediatR(cfg =>
 {
-    cfg.RegisterServicesFromAssemblyContaining<GetListingsQuery>();
+    cfg.RegisterServicesFromAssemblyContaining<GetListingPlacesQuery>();
     // Outermost: logs the outcome of every ILoggedCommand, validation refusals included (AppEvents).
     cfg.AddOpenBehavior(typeof(CommandLoggingBehavior<,>));
     cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
-builder.Services.AddValidatorsFromAssemblyContaining<GetListingsQuery>();
+builder.Services.AddValidatorsFromAssemblyContaining<GetListingPlacesQuery>();
 
 var app = builder.Build();
 
