@@ -29,6 +29,8 @@ export type Agency = {
   memberCount: number;
   activeListingCount: number;
   myRole: AgencyRole | null;
+  // One of IMOVA's first partner agencies: first in the directory, "Partener fondator" badge.
+  isFoundingPartner: boolean;
 };
 
 // An agency in the public directory (GET /api/v1/agencies).
@@ -40,6 +42,7 @@ export type AgencyCard = {
   isVerified: boolean;
   raionName: string | null;
   activeListingCount: number;
+  isFoundingPartner: boolean;
 };
 
 export type AgencyDirectoryPage = { items: AgencyCard[]; page: number; pageSize: number; totalCount: number };
@@ -98,6 +101,7 @@ export type AdminAgency = {
   createdAt: string;
   ownerName: string | null;
   ownerEmail: string | null;
+  isFoundingPartner: boolean;
 };
 
 // GET /api/v1/agencies/{id}/stats — contacts = listing phone reveals + agency-page reveals + messages.

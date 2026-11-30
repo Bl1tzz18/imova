@@ -5,9 +5,11 @@ import { redirectTo } from "@/i18n/redirect";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Footer } from "@/components/layout/Footer";
 import { AgencyAdminDeleteButton } from "@/components/admin/AgencyAdminDeleteButton";
+import { AgencyFoundingPartnerButton } from "@/components/admin/AgencyFoundingPartnerButton";
 import { AgencyVerifyButton } from "@/components/admin/AgencyVerifyButton";
 import { AutoSubmitForm } from "@/components/agency/AutoSubmitForm";
 import { LinkPagination } from "@/components/agency/LinkPagination";
+import { FoundingPartnerBadge } from "@/components/agency/FoundingPartnerBadge";
 import { VerifiedBadge } from "@/components/agency/VerifiedBadge";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
@@ -111,6 +113,7 @@ export default async function AdminAgenciesPage({
                             {agency.name}
                           </Link>
                           {agency.isVerified && <VerifiedBadge />}
+                          {agency.isFoundingPartner && <FoundingPartnerBadge compact />}
                           {agency.status === "Deactivated" && <Badge tone="accent">{t("deactivated")}</Badge>}
                         </p>
                         <p className="mt-0.5 text-xs text-ink-500">
@@ -133,10 +136,15 @@ export default async function AdminAgenciesPage({
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 sm:shrink-0">
+                    <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
                       <Link href={importPageHref(agency.id)} className="py-2 text-sm font-medium text-brand-700 hover:underline">
                         {t("csvImport")}
                       </Link>
+                      <AgencyFoundingPartnerButton
+                        agencyId={agency.id}
+                        agencyName={agency.name}
+                        foundingPartner={agency.isFoundingPartner}
+                      />
                       <AgencyVerifyButton agencyId={agency.id} agencyName={agency.name} verified={agency.isVerified} />
                       <AgencyAdminDeleteButton
                         agencyId={agency.id}

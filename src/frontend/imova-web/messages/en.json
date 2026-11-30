@@ -45,7 +45,7 @@
     "verified": "Verified",
     "verifiedTooltip": "Agency verified by IMOVA",
     "directoryTitle": "Real estate agencies",
-    "directoryIntro": "The agencies publishing on IMOVA, with their active listings. Agencies verified by our team come first.",
+    "directoryIntro": "The agencies publishing on IMOVA, with their active listings. Founding partners come first during their first year on IMOVA, then agencies verified by our team.",
     "directoryMetaTitle": "Real estate agencies in Moldova — IMOVA",
     "directoryMetaDescription": "Find a real estate agency in Moldova: the agencies on IMOVA, with their active listings and contact details.",
     "searchLabel": "Search for an agency",
@@ -83,7 +83,9 @@
     "showAllListings": "See all the agency's listings",
     "listingsError": "The agency's listings couldn't be loaded.",
     "seeAllListings": "See all the agency's listings",
-    "seeAllListingsCount": "See all the agency's listings ({count})"
+    "seeAllListingsCount": "See all the agency's listings ({count})",
+    "foundingPartner": "Founding partner",
+    "foundingPartnerTooltip": "One of IMOVA's first partner agencies"
   },
   "PropertyType": {
     "Apartment": "Apartment",
@@ -2156,7 +2158,11 @@
     "deleteNameLabel": "Type the agency's name to confirm: {name}",
     "deleteConfirm": "Delete agency",
     "deleting": "Deleting…",
-    "empty": "No agency matches the search."
+    "empty": "No agency matches the search.",
+    "markFoundingPartner": "Make founding partner",
+    "removeFoundingPartner": "Remove “Founding partner”",
+    "removeFoundingPartnerTitle": "Remove “Founding partner” from {name}?",
+    "removeFoundingPartnerBody": "The agency loses the “Founding partner” badge and no longer comes first in the list of agencies."
   },
   "Meta": {
     "siteTitle": "IMOVA — Real estate in Moldova",

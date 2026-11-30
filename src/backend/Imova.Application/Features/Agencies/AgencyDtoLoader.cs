@@ -51,7 +51,8 @@ public static class AgencyDtoLoader
             agency.CreatedAt,
             agency.Members.Count,
             activeListings,
-            myRole?.ToString());
+            myRole?.ToString(),
+            agency.IsFoundingPartner);
     }
 
     // The agency with its members (tracked, for a handler about to change it), or null.

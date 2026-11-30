@@ -70,6 +70,12 @@ public class AgencyLifecycleTests : IAsyncDisposable
                 NullLogger<SetAgencyVerifiedHandler>.Instance)
             .Handle(new SetAgencyVerifiedCommand(agencyId ?? _agency.Id, adminId ?? Guid.NewGuid(), verified), CancellationToken.None);
 
+    private Task<bool> SetFoundingPartnerAsync(bool foundingPartner, Guid? agencyId = null, Guid? adminId = null) =>
+        new SetAgencyFoundingPartnerHandler(_db, _clock, NullLogger<SetAgencyFoundingPartnerHandler>.Instance)
+            .Handle(
+                new SetAgencyFoundingPartnerCommand(agencyId ?? _agency.Id, adminId ?? Guid.NewGuid(), foundingPartner),
+                CancellationToken.None);
+
     // --- The domain ---
 
     [Fact]
@@ -123,6 +129,46 @@ public class AgencyLifecycleTests : IAsyncDisposable
                 (AdminAuditEntry.UnverifyAgency, unverifier, (Guid?)_agency.Id, (Guid?)null, Now.AddHours(2)),
             ],
             entries.Select(e => (e.Action, e.ActorUserId, e.TargetAgencyId, e.TargetUserId, e.CreatedAt)));
+    }
+
+    [Fact]
+    public void MarkingAFoundingPartnerTwice_ChangesNothingTheSecondTime()
+    {
+        var agency = ListingTestData.AddAgency(_db, Guid.NewGuid());
+        Assert.False(agency.IsFoundingPartner);
+
+        Assert.True(agency.MarkFoundingPartner(Now));
+        Assert.False(agency.MarkFoundingPartner(Now.AddDays(1)));
+        Assert.True(agency.IsFoundingPartner);
+        Assert.Equal(Now, agency.FoundingPartnerSince);
+
+        Assert.True(agency.UnmarkFoundingPartner(Now.AddDays(2)));
+        Assert.False(agency.IsFoundingPartner);
+        Assert.Null(agency.FoundingPartnerSince);
+        Assert.False(agency.UnmarkFoundingPartner(Now.AddDays(3)));
+    }
+
+    [Fact]
+    public async Task FoundingPartner_MarkAndUnmark_AreRecordedInTheAdminAudit_OncePerChange()
+    {
+        var admin = Guid.NewGuid();
+
+        Assert.True(await SetFoundingPartnerAsync(true, adminId: admin));
+        _clock.Now = Now.AddMinutes(5);
+        Assert.True(await SetFoundingPartnerAsync(true, adminId: admin));
+        _clock.Now = Now.AddHours(1);
+        Assert.True(await SetFoundingPartnerAsync(false, adminId: admin));
+        Assert.False(await SetFoundingPartnerAsync(true, agencyId: Guid.NewGuid(), adminId: admin));
+
+        var reloaded = await _db.Agencies.AsNoTracking().SingleAsync(a => a.Id == _agency.Id);
+        Assert.False(reloaded.IsFoundingPartner);
+        var entries = await _db.AdminAuditEntries.OrderBy(e => e.CreatedAt).ToListAsync();
+        Assert.Equal(
+            [
+                (AdminAuditEntry.MarkFoundingPartner, admin, (Guid?)_agency.Id, Now),
+                (AdminAuditEntry.UnmarkFoundingPartner, admin, (Guid?)_agency.Id, Now.AddHours(1)),
+            ],
+            entries.Select(e => (e.Action, e.ActorUserId, e.TargetAgencyId, e.CreatedAt)));
     }
 
     // --- Deactivate / reactivate ---

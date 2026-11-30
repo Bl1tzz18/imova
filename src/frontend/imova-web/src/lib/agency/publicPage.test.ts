@@ -40,6 +40,7 @@ const agency: Agency = {
   memberCount: 2,
   activeListingCount: 5,
   myRole: null,
+  isFoundingPartner: false,
 };
 
 describe("agency listings state", () => {

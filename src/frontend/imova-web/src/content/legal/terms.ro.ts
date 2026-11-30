@@ -96,7 +96,7 @@ export const termsRo: LegalDocument = {
       id: "content",
       heading: "Conținutul tău",
       blocks: [
-        "Textele și fotografiile pe care le publici rămân ale tale. Ne dai o licență neexclusivă, gratuită, pentru toată lumea, de a le găzdui, afișa, redimensiona și decupa (de exemplu pentru miniaturi) pe IMOVA, în rezultatele căutărilor, în alertele prin email și Telegram și în previzualizările linkurilor distribuite. Licența durează cât timp conținutul este pe IMOVA, plus perioada în care se mai află în copiile de siguranță.",
+        "Textele și fotografiile pe care le publici rămân ale tale. Ne dai o licență neexclusivă, gratuită, pentru toată lumea, de a le găzdui, afișa, redimensiona și decupa (de exemplu pentru miniaturi) pe IMOVA, în rezultatele căutărilor, în alertele prin email și Telegram, în previzualizările linkurilor distribuite și în materialele prin care promovăm IMOVA, inclusiv postări și reclame pe rețelele sociale (de exemplu Facebook, Instagram sau TikTok). Dacă nu vrei ca anunțurile tale să apară în astfel de materiale, scrie-ne la [contact@imova.md](mailto:contact@imova.md) și nu le mai folosim în materiale noi. Licența durează cât timp conținutul este pe IMOVA, plus perioada în care se mai află în copiile de siguranță.",
         "Numele, sigla și designul IMOVA ne aparțin. Restul conținutului aparține celor care l-au publicat.",
       ],
     },

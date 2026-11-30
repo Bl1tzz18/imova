@@ -71,6 +71,15 @@ public sealed class Agency : AggregateRoot
 
     public DateTimeOffset? VerifiedAt { get; private set; }
 
+    // How long a founding partner comes first in the directory, from FoundingPartnerSince. The badge stays.
+    public const int FoundingPartnerFirstForMonths = 12;
+
+    // One of IMOVA's first partner agencies — a "Partener fondator" badge for good, and first in the
+    // directory for FoundingPartnerFirstForMonths. Set by site admins only.
+    public bool IsFoundingPartner { get; private set; }
+
+    public DateTimeOffset? FoundingPartnerSince { get; private set; }
+
     public AgencyStatus Status { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
@@ -204,6 +213,33 @@ public sealed class Agency : AggregateRoot
 
         IsVerified = false;
         VerifiedAt = null;
+        UpdatedAt = now;
+        return true;
+    }
+
+    // Site admins only (the caller's check). Returns whether anything changed.
+    public bool MarkFoundingPartner(DateTimeOffset now)
+    {
+        if (IsFoundingPartner)
+        {
+            return false;
+        }
+
+        IsFoundingPartner = true;
+        FoundingPartnerSince = now;
+        UpdatedAt = now;
+        return true;
+    }
+
+    public bool UnmarkFoundingPartner(DateTimeOffset now)
+    {
+        if (!IsFoundingPartner)
+        {
+            return false;
+        }
+
+        IsFoundingPartner = false;
+        FoundingPartnerSince = null;
         UpdatedAt = now;
         return true;
     }

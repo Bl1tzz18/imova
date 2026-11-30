@@ -15,4 +15,5 @@ public record AdminAgencyDto(
     int ActiveListingCount,
     DateTimeOffset CreatedAt,
     string? OwnerName,
-    string? OwnerEmail);
+    string? OwnerEmail,
+    bool IsFoundingPartner);

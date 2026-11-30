@@ -73,6 +73,7 @@ public class GetAdminAgenciesHandler(IApplicationDbContext dbContext, IBlobStora
                 a.LogoBlobName,
                 a.IsVerified,
                 a.VerifiedAt,
+                a.IsFoundingPartner,
                 a.Status,
                 a.CreatedAt,
                 RaionName = dbContext.Raioane.Where(r => r.Id == a.RaionId).Select(r => r.NameRo).FirstOrDefault(),
@@ -109,11 +110,56 @@ public class GetAdminAgenciesHandler(IApplicationDbContext dbContext, IBlobStora
                     r.ActiveListings,
                     r.CreatedAt,
                     owner is null ? null : string.IsNullOrWhiteSpace(owner.DisplayName) ? owner.Email : owner.DisplayName,
-                    owner?.Email);
+                    owner?.Email,
+                    r.IsFoundingPartner);
             })
             .ToList();
 
         return new PagedResult<AdminAgencyDto>(items, request.Page, request.PageSize, total);
+    }
+}
+
+// Mark or unmark an agency as a founding partner (site admins only — the route checks): it then comes
+// first in the directory and shows a "Partener fondator" badge. Audited like verification. False when
+// there's no such agency (404).
+public record SetAgencyFoundingPartnerCommand(Guid AgencyId, Guid AdminUserId, bool FoundingPartner)
+    : IRequest<bool>, ILoggedCommand;
+
+public class SetAgencyFoundingPartnerHandler(
+    IApplicationDbContext dbContext,
+    TimeProvider timeProvider,
+    ILogger<SetAgencyFoundingPartnerHandler> logger) : IRequestHandler<SetAgencyFoundingPartnerCommand, bool>
+{
+    public async Task<bool> Handle(SetAgencyFoundingPartnerCommand request, CancellationToken cancellationToken)
+    {
+        var agency = await dbContext.Agencies.FirstOrDefaultAsync(a => a.Id == request.AgencyId, cancellationToken);
+        if (agency is null)
+        {
+            return false;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        var changed = request.FoundingPartner ? agency.MarkFoundingPartner(now) : agency.UnmarkFoundingPartner(now);
+        if (!changed)
+        {
+            return true;
+        }
+
+        dbContext.AdminAuditEntries.Add(new AdminAuditEntry
+        {
+            Id = Guid.NewGuid(),
+            Action = request.FoundingPartner ? AdminAuditEntry.MarkFoundingPartner : AdminAuditEntry.UnmarkFoundingPartner,
+            ActorUserId = request.AdminUserId,
+            TargetAgencyId = agency.Id,
+            CreatedAt = now,
+        });
+        await dbContext.SaveChangesAsync(cancellationToken);
+        logger.LogInformation(
+            "Agency {AgencyId} {Action} by admin {AdminUserId}.",
+            agency.Id,
+            request.FoundingPartner ? "marked a founding partner" : "no longer a founding partner",
+            request.AdminUserId);
+        return true;
     }
 }
 

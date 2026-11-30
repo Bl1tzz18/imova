@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Imova.Application.Features.Agencies.Directory;
 
-// The public agency directory (/agencies): active agencies only, verified ones first, then the
+// The public agency directory (/agencies): active agencies only, founding partners first (during their
+// first Agency.FoundingPartnerFirstForMonths — the badge stays after that), then verified ones, then the
 // ones with the most active listings, then by name. Q matches the name (case-insensitive) or, spelled
 // like a slug, the slug — so "agentia" finds "Agenția …" and Cyrillic finds its transliteration.
 public record GetAgencyDirectoryQuery(string? Q, Guid? RaionId, bool VerifiedOnly, int Page = 1, int PageSize = GetAgencyDirectoryQuery.DefaultPageSize)
@@ -31,7 +32,7 @@ public class GetAgencyDirectoryValidator : AbstractValidator<GetAgencyDirectoryQ
     }
 }
 
-public class GetAgencyDirectoryHandler(IApplicationDbContext dbContext, IBlobStorageService blobStorageService)
+public class GetAgencyDirectoryHandler(IApplicationDbContext dbContext, IBlobStorageService blobStorageService, TimeProvider timeProvider)
     : IRequestHandler<GetAgencyDirectoryQuery, PagedResult<AgencyCardDto>>
 {
     public async Task<PagedResult<AgencyCardDto>> Handle(GetAgencyDirectoryQuery request, CancellationToken cancellationToken)
@@ -58,6 +59,7 @@ public class GetAgencyDirectoryHandler(IApplicationDbContext dbContext, IBlobSto
         }
 
         var total = await agencies.CountAsync(cancellationToken);
+        var foundingFirstSince = timeProvider.GetUtcNow().AddMonths(-Agency.FoundingPartnerFirstForMonths);
 
         var rows = await agencies
             .Select(a => new
@@ -67,10 +69,13 @@ public class GetAgencyDirectoryHandler(IApplicationDbContext dbContext, IBlobSto
                 a.Name,
                 a.LogoBlobName,
                 a.IsVerified,
+                a.IsFoundingPartner,
+                FoundingFirst = a.IsFoundingPartner && a.FoundingPartnerSince > foundingFirstSince,
                 RaionName = dbContext.Raioane.Where(r => r.Id == a.RaionId).Select(r => r.NameRo).FirstOrDefault(),
                 ActiveListings = dbContext.Listings.Count(l => l.AgencyId == a.Id && l.Status == ListingStatus.Active),
             })
-            .OrderByDescending(a => a.IsVerified)
+            .OrderByDescending(a => a.FoundingFirst)
+            .ThenByDescending(a => a.IsVerified)
             .ThenByDescending(a => a.ActiveListings)
             .ThenBy(a => a.Name)
             .ThenBy(a => a.Id)
@@ -86,7 +91,8 @@ public class GetAgencyDirectoryHandler(IApplicationDbContext dbContext, IBlobSto
                 a.LogoBlobName is null ? null : blobStorageService.GetPublicUrl(AgencyLogo.ThumbnailBlobName(a.LogoBlobName)),
                 a.IsVerified,
                 a.RaionName,
-                a.ActiveListings))
+                a.ActiveListings,
+                a.IsFoundingPartner))
             .ToList();
 
         return new PagedResult<AgencyCardDto>(items, request.Page, request.PageSize, total);

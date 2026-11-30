@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Footer } from "@/components/layout/Footer";
 import { AutoSubmitForm } from "@/components/agency/AutoSubmitForm";
 import { LinkPagination } from "@/components/agency/LinkPagination";
+import { FoundingPartnerBadge } from "@/components/agency/FoundingPartnerBadge";
 import { VerifiedBadge } from "@/components/agency/VerifiedBadge";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -118,6 +119,7 @@ export default async function AgenciesPage({ searchParams }: PageProps) {
                         <span className="truncate font-semibold text-ink-950">{agency.name}</span>
                         {agency.isVerified && <VerifiedBadge />}
                       </span>
+                      {agency.isFoundingPartner && <FoundingPartnerBadge compact className="mt-1" />}
                       {agency.raionName && <span className="block truncate text-sm text-ink-500">{agency.raionName}</span>}
                       <span className="mt-0.5 block text-sm text-ink-700">{t("activeListings", { count: agency.activeListingCount })}</span>
                     </span>

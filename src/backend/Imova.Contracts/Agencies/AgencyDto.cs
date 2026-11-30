@@ -4,7 +4,7 @@ namespace Imova.Contracts.Agencies;
 // PhoneHiddenDigits (its shape) and asks for the number itself, one request at a time, like a
 // listing's phone. LogoUrl is the 512 px square, LogoThumbnailUrl the 128 px one (both null without
 // a logo). Status: Active | Deactivated. MyRole: the caller's role (Owner | Admin | Agent), null
-// for a non-member.
+// for a non-member. IsFoundingPartner: one of IMOVA's first partner agencies ("Partener fondator").
 public record AgencyDto(
     Guid Id,
     string Slug,
@@ -26,7 +26,8 @@ public record AgencyDto(
     DateTimeOffset CreatedAt,
     int MemberCount,
     int ActiveListingCount,
-    string? MyRole);
+    string? MyRole,
+    bool IsFoundingPartner);
 
 // An agency in the public directory (GET /api/v1/agencies). LogoThumbnailUrl: the 128 px square.
 public record AgencyCardDto(
@@ -36,7 +37,8 @@ public record AgencyCardDto(
     string? LogoThumbnailUrl,
     bool IsVerified,
     string? RaionName,
-    int ActiveListingCount);
+    int ActiveListingCount,
+    bool IsFoundingPartner);
 
 // GET /api/v1/agencies/by-slug/{slug} for a slug the agency used before a rename (with a 301).
 public record AgencySlugRedirectDto(string Slug);

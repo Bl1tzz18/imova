@@ -170,4 +170,29 @@ public class AgencyLifecycleEndpointsTests : IClassFixture<WebApplicationFactory
         Assert.False((await owner.GetFromJsonAsync<AgencyDto>($"/api/v1/agencies/{agency.Id}"))!.IsVerified);
         Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync($"/api/v1/admin/agencies/{Guid.NewGuid()}/verify", null)).StatusCode);
     }
+
+    [Fact]
+    public async Task OnlySiteAdmins_MarkAFoundingPartner_WhichComesFirstInTheDirectory()
+    {
+        var (owner, _) = await ListingApi.RegisterAsync(_factory);
+        var agency = await CreateAgencyAsync(owner);
+        var admin = await ListingApi.RegisterAdminAsync(_factory);
+        var anonymous = _factory.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.PostAsync($"/api/v1/admin/agencies/{agency.Id}/founding-partner", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await owner.PostAsync($"/api/v1/admin/agencies/{agency.Id}/founding-partner", null)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/v1/admin/agencies/{agency.Id}/founding-partner", null)).StatusCode);
+        Assert.True((await owner.GetFromJsonAsync<AgencyDto>($"/api/v1/agencies/{agency.Id}"))!.IsFoundingPartner);
+        var directory = (await anonymous.GetFromJsonAsync<PagedResult<AgencyCardDto>>("/api/v1/agencies?pageSize=50"))!;
+        Assert.Equal(agency.Id, directory.Items[0].Id);
+        Assert.True(directory.Items[0].IsFoundingPartner);
+        var row = Assert.Single((await admin.GetFromJsonAsync<PagedResult<AdminAgencyDto>>(
+            $"/api/v1/admin/agencies?q={Uri.EscapeDataString(agency.Name)}"))!.Items);
+        Assert.True(row.IsFoundingPartner);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.PostAsync($"/api/v1/admin/agencies/{agency.Id}/not-founding-partner", null)).StatusCode);
+        Assert.False((await owner.GetFromJsonAsync<AgencyDto>($"/api/v1/agencies/{agency.Id}"))!.IsFoundingPartner);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.PostAsync($"/api/v1/admin/agencies/{Guid.NewGuid()}/founding-partner", null)).StatusCode);
+    }
 }
