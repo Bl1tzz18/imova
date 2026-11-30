@@ -1,0 +1,70 @@
+# Dependabot: a weekly PR per ecosystem with the available updates, and right away a PR for any
+# package with a published vulnerability (needs "Dependabot alerts" + "Dependabot security updates"
+# on in the repository's Settings → Code security). Minor and patch versions are grouped into one PR
+# per ecosystem so they don't flood the PR list; a major version comes as its own PR (it may need code
+# changes). Every PR runs the normal CI; nothing merges by itself.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - "/src/backend/**"
+      - "/tests/**"
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Chisinau
+    open-pull-requests-limit: 5
+    groups:
+      nuget-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: "/src/frontend/imova-web"
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Chisinau
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor:
+        update-types: [minor, patch]
+    ignore:
+      # Pinned on purpose to the version @azure/monitor-opentelemetry uses (see next.config.js): a
+      # second copy silently drops our telemetry. It moves when the Azure SDK moves.
+      - dependency-name: "@opentelemetry/api"
+
+  - package-ecosystem: docker
+    directories:
+      - "/src/backend/Imova.Api"
+      - "/src/backend/Imova.Worker"
+      - "/src/frontend/imova-web"
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Chisinau
+    groups:
+      docker-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+      timezone: Europe/Chisinau
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Provider updates only (the lock files); applying them to Azure stays a deliberate, manual step.
+  - package-ecosystem: terraform
+    directories:
+      - "/infra/bootstrap"
+      - "/infra/shared"
+      - "/infra/envs/dev"
+      - "/infra/envs/prod"
+    schedule:
+      interval: monthly
+      timezone: Europe/Chisinau
+    groups:
+      terraform:
+        patterns: ["*"]

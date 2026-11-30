@@ -371,6 +371,9 @@ builder.Services.AddMediatR(cfg =>
 
 builder.Services.AddValidatorsFromAssemblyContaining<GetListingPlacesQuery>();
 
+// Don't advertise the server (Server: Kestrel); SecurityHeaders adds the rest.
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 var app = builder.Build();
 
 // Builds the message content filter's patterns in the background, so no message send pays for it.
@@ -393,6 +396,9 @@ using (var scope = app.Services.CreateScope())
         }
     }
 }
+
+// Before anything that can answer, so every response (errors and 429s included) carries them.
+app.UseSecurityHeaders();
 
 // First, so everything after (the auth rate limiter in particular) sees the real client IP — see AuthRateLimiting.
 app.UseForwardedHeaders();
