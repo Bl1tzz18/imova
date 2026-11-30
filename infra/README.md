@@ -234,8 +234,8 @@ not matching: ours is the combined one on purpose.
 0. Prod was the test environment before launch: empty the test data (accounts, listings, photos,
    messages) — e.g. drop and recreate the `imova` database (the API recreates the tables and
    reference data on start) and empty both blob containers.
-1. Wake prod up: in `envs/prod/main.tf`, web `min_replicas = 1`, api `min_replicas = 1`, worker
-   `replicas = 1`; `terraform apply`.
+1. Prod is awake already (since 2026-11-30: web/API `min_replicas = 1`, worker `replicas = 1` in
+   `envs/prod/main.tf`) — check it wasn't put back to sleep.
 2. The uptime monitors (see "Uptime") on the final addresses.
    With the Worker on, check `@imova_md_bot`: connect it from /account → Notificări and send
    `/cautari` (the bot only answers while the Worker runs).

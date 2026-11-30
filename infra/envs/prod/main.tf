@@ -38,13 +38,14 @@ module "imova" {
   web_url = "https://imova.md"
   api_url = "https://api.imova.md"
 
-  # UNTIL LAUNCH: asleep — web and API scale to zero (a visit wakes them in a few seconds), the
-  # Worker is off. On launch day: web min_replicas = 1, api min_replicas = 1, worker replicas = 1
-  # (~$29/month more; infra/README.md, "Launch checklist").
+  # Awake as if launched (since 2026-11-30, to see the real running cost before launch): one web,
+  # one API and one Worker replica always on — no cold start on a visit, the Worker's jobs and the
+  # Telegram bot run. ~$22–35/month at the Consumption idle/active rates (mostly idle without
+  # traffic). To put it back to sleep: web/api min_replicas = 0, worker replicas = 0.
   apps = {
-    web    = { cpu = 0.25, memory = "0.5Gi", min_replicas = 0, max_replicas = 2 }
-    api    = { cpu = 0.5, memory = "1Gi", min_replicas = 0 }
-    worker = { cpu = 0.25, memory = "0.5Gi", replicas = 0 }
+    web    = { cpu = 0.25, memory = "0.5Gi", min_replicas = 1, max_replicas = 2 }
+    api    = { cpu = 0.5, memory = "1Gi", min_replicas = 1 }
+    worker = { cpu = 0.25, memory = "0.5Gi", replicas = 1 }
   }
 
   log_daily_cap_gb          = 0.5
@@ -64,7 +65,7 @@ module "imova" {
   # KAN-8: prod's own Google OAuth client (JavaScript origin https://imova.md) and its own
   # Telegram bot — never dev's, only one process may poll a bot. The values are set by hand in Key
   # Vault (google-client-id, google-client-secret, telegram-bot-token; infra/README.md). The bot
-  # only answers while the Worker runs (replicas = 1 from launch).
+  # only answers while the Worker runs (replicas = 1).
   google_auth_enabled   = true
   telegram_bot_username = "imova_md_bot"
 
