@@ -29,9 +29,16 @@ updates:
       npm-minor:
         update-types: [minor, patch]
     ignore:
-      # Pinned on purpose to the version @azure/monitor-opentelemetry uses (see next.config.js): a
-      # second copy silently drops our telemetry. It moves when the Azure SDK moves.
+      # Pinned on purpose to the versions @azure/monitor-opentelemetry uses (see next.config.js): a
+      # second copy silently drops our telemetry (api-logs carries the PageView events). They move
+      # when the Azure SDK moves.
       - dependency-name: "@opentelemetry/api"
+      - dependency-name: "@opentelemetry/api-logs"
+      # Major versions of the framework and the test runner are migrations, done on purpose.
+      - dependency-name: "next"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directories:
@@ -42,6 +49,13 @@ updates:
       interval: weekly
       day: monday
       timezone: Europe/Chisinau
+    ignore:
+      # .NET stays on the LTS release the projects target (net10.0) — a newer runtime image can't run
+      # them; Node stays on the version CI uses (ci.yml). Both move together with the code, by hand.
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
     groups:
       docker-minor:
         update-types: [minor, patch]
