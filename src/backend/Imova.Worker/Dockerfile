@@ -19,7 +19,7 @@ COPY src/backend/Imova.Worker src/backend/Imova.Worker
 RUN dotnet publish src/backend/Imova.Worker/Imova.Worker.csproj -c Release -r linux-x64 --self-contained false -o /app --no-restore
 
 # aspnet, not runtime: Application references the ASP.NET Core shared framework (Identity, data protection).
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 COPY --from=build /app .
 
