@@ -18,7 +18,7 @@ COPY src/backend/Imova.Application src/backend/Imova.Application
 COPY src/backend/Imova.Api src/backend/Imova.Api
 RUN dotnet publish src/backend/Imova.Api/Imova.Api.csproj -c Release -r linux-x64 --self-contained false -o /app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 COPY --from=build /app .
 
