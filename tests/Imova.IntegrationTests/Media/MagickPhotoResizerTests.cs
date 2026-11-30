@@ -87,7 +87,7 @@ public class MagickPhotoResizerTests
         exif.SetValue(ExifTag.Orientation, (ushort)6);
         exif.SetValue(ExifTag.Make, "TestCam");
         shot.SetProfile(exif);
-        shot.Orientation = OrientationType.RightTop;
+        shot.Orientation = Orientation.RightTop;
 
         var copy = Assert.Single(await ResizeAsync(shot.ToByteArray(MagickFormat.Jpeg), 400));
 
