@@ -9,7 +9,7 @@
     <PackageVersion Include="NetTopologySuite" Version="2.6.0" />
 
     <!-- Application -->
-    <PackageVersion Include="MediatR" Version="14.2.0" />
+    <PackageVersion Include="MediatR" Version="15.0.0" />
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
     <PackageVersion Include="Google.Apis.Auth" Version="1.76.0" />
     <PackageVersion Include="CsvHelper" Version="33.1.0" />
