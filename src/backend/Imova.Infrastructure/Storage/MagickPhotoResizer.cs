@@ -110,7 +110,7 @@ public sealed class MagickPhotoResizer(ILogger<MagickPhotoResizer> logger) : IPh
             if (image.HasAlpha)
             {
                 image.BackgroundColor = MagickColors.White;
-                image.Alpha(AlphaOption.Remove);
+                image.Alpha(AlphaAction.Remove);
             }
 
             image.Quality = JpegQuality;
