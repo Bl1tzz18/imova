@@ -16,7 +16,7 @@
     "@opentelemetry/api-logs": "0.221.0",
     "clsx": "^2.1.1",
     "leaflet": "^1.9.4",
-    "leaflet.markercluster": "^1.5.3",
+    "leaflet.markercluster": "^2.0.0",
     "libphonenumber-js": "^1.13.13",
     "next": "^15.0.0",
     "next-intl": "^4.14.5",
