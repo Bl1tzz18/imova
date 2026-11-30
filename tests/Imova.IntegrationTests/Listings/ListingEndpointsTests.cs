@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Imova.Contracts.Amenities;
 using Imova.Contracts.Proximities;
+using Imova.Contracts.Common;
 using Imova.Contracts.Listings;
 using Imova.Contracts.Publishers;
 using Imova.IntegrationTests.TestSupport;
@@ -236,17 +237,18 @@ public class ListingEndpointsTests : IClassFixture<WebApplicationFactory<Program
         body["currency"] = "MDL";
         var listing = (await (await client.PostAsJsonAsync("/api/v1/listings", body)).Content.ReadFromJsonAsync<ListingDto>())!;
 
-        var publicBefore = (await client.GetFromJsonAsync<List<ListingDto>>("/api/v1/listings"))!;
+        var priceEur = listing.Price.PriceEur;
+        var publicBefore = (await client.GetFromJsonAsync<PagedResult<ListingDto>>(
+            $"/api/v1/listings/search?minPriceEur={priceEur - 1}&maxPriceEur={priceEur + 1}"))!.Items;
         Assert.DoesNotContain(publicBefore, l => l.Id == listing.Id);
 
         var approve = await admin.PostAsync($"/api/v1/listings/{listing.Id}/approve", null);
         Assert.Equal(HttpStatusCode.OK, approve.StatusCode);
 
-        var priceEur = listing.Price.PriceEur;
-        var inBand = (await client.GetFromJsonAsync<List<ListingDto>>(
-            $"/api/v1/listings?transactionType=Rent&minPriceEur={priceEur - 1}&maxPriceEur={priceEur + 1}"))!;
-        var outOfBand = (await client.GetFromJsonAsync<List<ListingDto>>(
-            $"/api/v1/listings?minPriceEur={priceEur + 1}&maxPriceEur={priceEur + 2}"))!;
+        var inBand = (await client.GetFromJsonAsync<PagedResult<ListingDto>>(
+            $"/api/v1/listings/search?transactionType=Rent&minPriceEur={priceEur - 1}&maxPriceEur={priceEur + 1}"))!.Items;
+        var outOfBand = (await client.GetFromJsonAsync<PagedResult<ListingDto>>(
+            $"/api/v1/listings/search?minPriceEur={priceEur + 1}&maxPriceEur={priceEur + 2}"))!.Items;
         Assert.Contains(inBand, l => l.Id == listing.Id);
         Assert.DoesNotContain(outOfBand, l => l.Id == listing.Id);
         // Contact details stay off search results.
@@ -402,9 +404,9 @@ public class ListingEndpointsTests : IClassFixture<WebApplicationFactory<Program
     }
 
     [Fact]
-    public async Task GetListings_WithUnknownTransactionType_Returns400()
+    public async Task SearchListings_WithUnknownTransactionType_Returns400()
     {
-        var response = await _factory.CreateClient().GetAsync("/api/v1/listings?transactionType=Lease");
+        var response = await _factory.CreateClient().GetAsync("/api/v1/listings/search?transactionType=Lease");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

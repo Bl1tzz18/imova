@@ -1,8 +1,9 @@
 import { MOLDOVA_OUTLINE } from "@/lib/home/moldovaOutline";
-import type { Listing } from "@/types/listing";
+import type { SearchState } from "@/lib/search/filters";
+import type { ListingPlace } from "@/types/listing";
 
 // The home page's map of Moldova (MoldovaMap): a field of dots inside the border, with one spot per
-// raion that has listings. Positions are fractions of the map box (0–1 from the left and from the
+// place that has listings. Positions are fractions of the map box (0–1 from the left and from the
 // top), so the spots can be laid out with plain percentages and the dots drawn at any size.
 // Pure (Vitest-covered).
 
@@ -43,46 +44,44 @@ export function insideMoldova({ x, y }: MapPoint): boolean {
   return inside;
 }
 
-export type MapSpot = {
+// How many places the map lists beside it, busiest first; the rest are only dots.
+export const TOP_PLACES = 5;
+
+export type MapPlace = {
+  // Unique across kinds (a raion and a locality can't share a Guid, but the kind keeps it obvious).
+  key: string;
+  kind: ListingPlace["kind"];
+  id: string;
   raionId: string;
-  raionName: string;
+  name: string;
   count: number;
-  // Where the raion's listings are, on average.
-  position: MapPoint;
-  // 0–1: how big the dot is drawn, by the square root of the count against the busiest raion's.
+  // Where its listings are, on average; null when none of them has coordinates (listed, no dot).
+  position: MapPoint | null;
+  // 0–1: how big the dot is drawn, by the square root of the count against the busiest place's.
   weight: number;
-  // Whether its name is shown, or only its dot (it would sit on top of a busier raion's label).
-  labelled: boolean;
 };
 
-// Two labels closer than this (as fractions of the box) would overlap.
-const LABEL_CLEARANCE = { x: 0.3, y: 0.07 };
+// The API's places (already grouped: a municipality as a whole, otherwise the town or village),
+// named in the page's language (CUATM's Russian names, Romanian for the rest) and sorted busiest
+// first, then by name.
+export function mapPlaces(places: readonly ListingPlace[], locale: string): MapPlace[] {
+  const busiest = Math.max(0, ...places.map((p) => p.count));
+  return places
+    .filter((p) => p.count > 0)
+    .map((p) => ({
+      key: `${p.kind}:${p.id}`,
+      kind: p.kind,
+      id: p.id,
+      raionId: p.raionId,
+      name: (locale === "ru" && p.nameRu?.trim()) || p.nameRo,
+      count: p.count,
+      position: p.latitude != null && p.longitude != null ? project(p.longitude, p.latitude) : null,
+      weight: Math.sqrt(p.count / busiest),
+    }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, locale));
+}
 
-// One spot per raion with listings that have coordinates (Chișinău's sectors fall under Chișinău),
-// busiest first. Listings without coordinates aren't counted: they can't be placed.
-export function mapSpots(listings: readonly Listing[]): MapSpot[] {
-  const byRaion = new Map<string, { raionName: string; count: number; lat: number; lng: number }>();
-  for (const listing of listings) {
-    const location = listing.property.location;
-    if (!location || location.latitude == null || location.longitude == null) continue;
-    const entry = byRaion.get(location.raionId) ?? { raionName: location.raionName, count: 0, lat: 0, lng: 0 };
-    entry.count += 1;
-    entry.lat += location.latitude;
-    entry.lng += location.longitude;
-    byRaion.set(location.raionId, entry);
-  }
-
-  const sorted = [...byRaion.entries()]
-    .map(([raionId, e]) => ({ raionId, raionName: e.raionName, count: e.count, position: project(e.lng / e.count, e.lat / e.count) }))
-    .sort((a, b) => b.count - a.count || a.raionName.localeCompare(b.raionName));
-  const busiest = sorted[0]?.count ?? 0;
-
-  const labelledSoFar: MapPoint[] = [];
-  return sorted.map((spot) => {
-    const clashes = labelledSoFar.some(
-      (p) => Math.abs(p.x - spot.position.x) < LABEL_CLEARANCE.x && Math.abs(p.y - spot.position.y) < LABEL_CLEARANCE.y,
-    );
-    if (!clashes) labelledSoFar.push(spot.position);
-    return { ...spot, weight: Math.sqrt(spot.count / busiest), labelled: !clashes };
-  });
+// The search a place opens: a municipality by its raion, a town or village by its locality.
+export function placeSearch(place: Pick<MapPlace, "kind" | "id" | "raionId">): SearchState {
+  return place.kind === "raion" ? { raionId: [place.id] } : { raionId: [place.raionId], localitateId: [place.id] };
 }

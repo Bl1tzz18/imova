@@ -7,6 +7,7 @@ import { LinkPagination } from "@/components/agency/LinkPagination";
 import { VerifiedBadge } from "@/components/agency/VerifiedBadge";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { SelectInput, TextInput } from "@/components/ui/Field";
 import { getAgencyDirectory, getRaioane } from "@/lib/api/agencies";
 import {
@@ -74,10 +75,9 @@ export default async function AgenciesPage({ searchParams }: PageProps) {
               ))}
             </SelectInput>
           </label>
-          <label className="flex h-11 items-center gap-2 text-sm text-ink-800">
-            <input type="checkbox" name="verified" value="1" defaultChecked={state.verified} className="h-4 w-4 accent-brand-700" />
+          <Checkbox name="verified" value="1" defaultChecked={state.verified} className="h-11 items-center text-ink-800">
             {t("verifiedOnly")}
-          </label>
+          </Checkbox>
           <Button type="submit" className="w-full sm:w-auto">
             {t("search")}
           </Button>

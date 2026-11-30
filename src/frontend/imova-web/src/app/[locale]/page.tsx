@@ -7,23 +7,9 @@ import { Hero } from "@/components/home/Hero";
 import { HomeBrowse } from "@/components/home/HomeBrowse";
 import { HomeMapSection } from "@/components/home/HomeMapSection";
 import { LinkButton } from "@/components/ui/Button";
-import { getSessionToken } from "@/lib/auth/session";
-import type { Listing } from "@/types/listing";
-
-async function getListings(): Promise<Listing[]> {
-  const apiUrl = process.env.API_URL ?? "http://localhost:8080";
-  const token = await getSessionToken();
-  const res = await fetch(`${apiUrl}/api/v1/listings`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch listings: ${res.status}`);
-  }
-
-  return res.json();
-}
+import { getListingPlaces } from "@/lib/home/api";
+import { newestListings } from "@/lib/search/api";
+import { NEWEST_COUNT } from "@/components/home/HomeBrowse";
 
 // The home page in each language, under its own address (title, description and share card come
 // from the layout).
@@ -33,11 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [listings, t, tCommon] = await Promise.all([
-    getListings(),
+  const [newest, places, t, tCommon] = await Promise.all([
+    newestListings(NEWEST_COUNT),
+    getListingPlaces(),
     getTranslations("Home"),
     getTranslations("Common"),
   ]);
+  if (!newest) throw new Error("Failed to fetch the newest listings");
 
   const valueProps = [
     { key: "noCommission", d: "M12 3v18M17 7.5c0-1.7-2.2-3-5-3s-5 1.3-5 3 2.2 3 5 3 5 1.3 5 3-2.2 3-5 3-5-1.3-5-3" },
@@ -57,9 +45,9 @@ export default async function Home() {
       <main className="flex-1">
         <Hero />
 
-        <HomeBrowse listings={listings} addListingLabel={tCommon("addListing")} />
+        <HomeBrowse listings={newest.items} totalCount={newest.totalCount} addListingLabel={tCommon("addListing")} />
 
-        <HomeMapSection listings={listings} />
+        <HomeMapSection places={places} />
 
         {/* For owners: one invitation, with the reasons to list here beside it. */}
         <section className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 sm:pb-20">

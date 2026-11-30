@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
-import { insideMoldova, MAP_ASPECT_RATIO, type MapSpot } from "@/lib/home/moldovaMap";
+import { insideMoldova, MAP_ASPECT_RATIO, TOP_PLACES, type MapPlace } from "@/lib/home/moldovaMap";
 import { cn } from "@/lib/utils/cn";
 
-export type MoldovaMapSpot = MapSpot & {
+export type MoldovaMapPlace = MapPlace & {
   href: string;
   // "Chișinău: 13 anunțuri" — the link's accessible name.
   ariaLabel: string;
@@ -16,12 +16,25 @@ export type MoldovaMapSpot = MapSpot & {
 const DOT_COLUMNS = 34;
 
 // Moldova as a field of dots (decorative, drawn on a canvas and redrawn when the box resizes) with a
-// link per raion that has listings — its spot sized by how many, its name shown unless it would sit
-// on a busier raion's (then on hover/focus only). For a light background. Spots and labels are
-// positioned in percentages of the box, so they need no measuring.
-export function MoldovaMap({ spots, ariaLabel, className }: { spots: MoldovaMapSpot[]; ariaLabel: string; className?: string }) {
+// dot per place that has listings, sized by how many, and beside it the busiest places as a ranked
+// list (name, count, a bar against the busiest). The names are only in the list — on a map this
+// small the central towns sit millimetres apart and labels would cover each other. Pointing at a row
+// lights its dot and the other way round. Every place is a link to it on /map; the dots of listed
+// places are hidden from keyboards and screen readers, since their row is the same link.
+export function MoldovaMap({
+  places,
+  ariaLabel,
+  listTitle,
+  className,
+}: {
+  places: MoldovaMapPlace[];
+  ariaLabel: string;
+  listTitle: string;
+  className?: string;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
     const container = box.current;
@@ -58,44 +71,84 @@ export function MoldovaMap({ spots, ariaLabel, className }: { spots: MoldovaMapS
     return () => observer.disconnect();
   }, []);
 
+  const listed = places.slice(0, TOP_PLACES);
+  const listedKeys = new Set(listed.map((p) => p.key));
+  const busiest = places[0]?.count ?? 0;
+  const hover = (key: string) => ({
+    onMouseEnter: () => setActive(key),
+    onMouseLeave: () => setActive(null),
+    onFocus: () => setActive(key),
+    onBlur: () => setActive(null),
+  });
+
   return (
-    <nav aria-label={ariaLabel} className={className}>
-      <div ref={box} className="relative w-full" style={{ aspectRatio: MAP_ASPECT_RATIO }}>
+    <nav aria-label={ariaLabel} className={cn("flex flex-col items-center gap-5 sm:flex-row sm:gap-8", className)}>
+      <div ref={box} className="relative w-[160px] shrink-0 sm:w-[190px] lg:w-[210px]" style={{ aspectRatio: MAP_ASPECT_RATIO }}>
         <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
-        {spots.map((spot) => {
-          // Labels go to the left of spots near the eastern edge, so they stay inside the map.
-          const labelLeft = spot.position.x > 0.62;
-          const size = 8 + Math.round(spot.weight * 12);
+        {places.map((place) => {
+          if (!place.position) return null;
+          const size = 8 + Math.round(place.weight * 12);
+          const inList = listedKeys.has(place.key);
+          const lit = active === place.key;
           return (
             <Link
-              key={spot.raionId}
-              href={spot.href}
-              aria-label={spot.ariaLabel}
-              className="group absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
-              style={{ left: `${spot.position.x * 100}%`, top: `${spot.position.y * 100}%` }}
+              key={place.key}
+              href={place.href}
+              aria-label={inList ? undefined : place.ariaLabel}
+              aria-hidden={inList || undefined}
+              tabIndex={inList ? -1 : undefined}
+              title={place.name}
+              {...hover(place.key)}
+              className={cn(
+                "group absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent-500",
+                lit && "z-10",
+              )}
+              style={{ left: `${place.position.x * 100}%`, top: `${place.position.y * 100}%` }}
             >
               <span
                 aria-hidden
-                className="absolute rounded-full bg-accent-500/20 transition-transform group-hover:scale-125 motion-reduce:transition-none"
+                className={cn(
+                  "absolute rounded-full bg-accent-500/20 transition-transform group-hover:scale-125 motion-reduce:transition-none",
+                  lit && "scale-150 bg-accent-500/30",
+                )}
                 style={{ width: size * 2, height: size * 2 }}
               />
-              <span aria-hidden className="relative rounded-full bg-accent-500" style={{ width: size, height: size }} />
               <span
                 aria-hidden
-                className={cn(
-                  "absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-white/90 px-1.5 py-0.5 text-xs font-semibold text-ink-900 transition-opacity",
-                  labelLeft ? "right-full mr-0.5" : "left-full ml-0.5",
-                  spot.labelled ? "opacity-100" : "pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
-                  spot.weight === 1 && "text-[13px]",
-                )}
-              >
-                {spot.raionName}
-                <span className="ml-1 font-medium text-ink-500">{spot.countText}</span>
-              </span>
+                className={cn("relative rounded-full bg-accent-500 transition-transform motion-reduce:transition-none", lit && "scale-125 ring-2 ring-white")}
+                style={{ width: size, height: size }}
+              />
             </Link>
           );
         })}
       </div>
+
+      {listed.length > 0 && (
+        <div className="w-full max-w-xs sm:w-52">
+          <p className="mb-1.5 px-2.5 text-xs font-semibold uppercase tracking-[0.07em] text-ink-500">{listTitle}</p>
+          <ol>
+            {listed.map((place) => (
+              <li key={place.key}>
+                <Link
+                  href={place.href}
+                  aria-label={place.ariaLabel}
+                  {...hover(place.key)}
+                  className={cn(
+                    "relative grid grid-cols-[1fr_auto] items-center gap-3 rounded-lg px-2.5 pb-2.5 pt-1.5 text-sm text-ink-800 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent-500",
+                    active === place.key ? "bg-accent-100/60" : "hover:bg-accent-100/60",
+                  )}
+                >
+                  <span className="truncate font-medium">{place.name}</span>
+                  <span className="font-semibold tabular-nums text-ink-950">{place.countText}</span>
+                  <span aria-hidden className="absolute inset-x-2.5 bottom-1 h-0.5 rounded-full bg-accent-100">
+                    <span className="block h-full rounded-full bg-accent-400" style={{ width: `${(place.count / busiest) * 100}%` }} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </nav>
   );
 }

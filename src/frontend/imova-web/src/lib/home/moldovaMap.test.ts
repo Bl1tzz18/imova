@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Listing } from "@/types/listing";
-import { insideMoldova, MAP_ASPECT_RATIO, mapSpots, project } from "./moldovaMap";
-
-const listing = (raionId: string, raionName: string, latitude: number | null, longitude: number | null) =>
-  ({ property: { location: { raionId, raionName, latitude, longitude } } }) as unknown as Listing;
+import type { ListingPlace } from "@/types/listing";
+import { insideMoldova, MAP_ASPECT_RATIO, mapPlaces, placeSearch, project } from "./moldovaMap";
 
 const CHISINAU = { lat: 47.0105, lng: 28.8638 };
 
@@ -37,43 +34,62 @@ describe("insideMoldova", () => {
   });
 });
 
-describe("mapSpots", () => {
-  it("puts one spot per raion where its listings are, busiest first", () => {
-    const spots = mapSpots([
-      listing("bl", "Bălți", 47.76, 27.93),
-      listing("ch", "Chișinău", 47.0, 28.8),
-      listing("ch", "Chișinău", 47.02, 28.9),
-      listing("ch", "Chișinău", null, null),
-    ]);
+const place = (over: Partial<ListingPlace>): ListingPlace => ({
+  kind: "localitate",
+  id: "id",
+  raionId: "r",
+  nameRo: "Orhei",
+  nameRu: "Орхей",
+  count: 1,
+  latitude: null,
+  longitude: null,
+  ...over,
+});
 
-    expect(spots.map((s) => [s.raionName, s.count])).toEqual([
-      ["Chișinău", 2],
-      ["Bălți", 1],
+describe("mapPlaces", () => {
+  it("names, places and weighs each place, busiest first", () => {
+    const places = mapPlaces(
+      [
+        place({ kind: "localitate", id: "or", raionId: "r-or", nameRo: "Orhei", count: 1, latitude: 47.38, longitude: 28.82 }),
+        place({ kind: "raion", id: "ch", raionId: "ch", nameRo: "Chișinău", nameRu: "Кишинэу", count: 4, latitude: CHISINAU.lat, longitude: CHISINAU.lng }),
+      ],
+      "ro",
+    );
+
+    expect(places.map((p) => [p.key, p.name, p.count])).toEqual([
+      ["raion:ch", "Chișinău", 4],
+      ["localitate:or", "Orhei", 1],
     ]);
-    const middle = project(28.85, 47.01);
-    expect(spots[0].position.x).toBeCloseTo(middle.x, 10);
-    expect(spots[0].position.y).toBeCloseTo(middle.y, 10);
-    expect(spots[0].weight).toBe(1);
-    expect(spots[1].weight).toBeCloseTo(Math.SQRT1_2);
+    const chisinau = project(CHISINAU.lng, CHISINAU.lat);
+    expect(places[0].position?.x).toBeCloseTo(chisinau.x, 10);
+    expect(places[0].weight).toBe(1);
+    expect(places[1].weight).toBeCloseTo(0.5);
   });
 
-  it("only labels a spot whose name wouldn't sit on a busier one's", () => {
-    const spots = mapSpots([
-      listing("ch", "Chișinău", 47.01, 28.86),
-      listing("ch", "Chișinău", 47.01, 28.86),
-      listing("ia", "Ialoveni", 46.94, 28.78),
-      listing("ca", "Cahul", 45.9, 28.19),
-    ]);
-
-    expect(Object.fromEntries(spots.map((s) => [s.raionName, s.labelled]))).toEqual({
-      Chișinău: true,
-      Ialoveni: false,
-      Cahul: true,
-    });
+  it("uses the Russian name on the Russian site, trimmed, and Romanian otherwise", () => {
+    const listed = [place({ nameRo: "Centru", nameRu: "Чентру " })];
+    expect(mapPlaces(listed, "ru")[0].name).toBe("Чентру");
+    expect(mapPlaces(listed, "en")[0].name).toBe("Centru");
+    expect(mapPlaces([place({ nameRu: null })], "ru")[0].name).toBe("Orhei");
   });
 
-  it("is empty without listings that can be placed", () => {
-    expect(mapSpots([])).toEqual([]);
-    expect(mapSpots([listing("ch", "Chișinău", null, null)])).toEqual([]);
+  it("keeps a place without coordinates in the list, without a dot", () => {
+    expect(mapPlaces([place({})], "ro")[0].position).toBeNull();
+  });
+
+  it("orders equal counts by name", () => {
+    const names = mapPlaces([place({ id: "b", nameRo: "Soroca" }), place({ id: "a", nameRo: "Bălți" })], "ro").map((p) => p.name);
+    expect(names).toEqual(["Bălți", "Soroca"]);
+  });
+
+  it("is empty without places", () => {
+    expect(mapPlaces([], "ro")).toEqual([]);
+  });
+});
+
+describe("placeSearch", () => {
+  it("opens a municipality by its raion and a town by its locality", () => {
+    expect(placeSearch({ kind: "raion", id: "ch", raionId: "ch" })).toEqual({ raionId: ["ch"] });
+    expect(placeSearch({ kind: "localitate", id: "or", raionId: "r-or" })).toEqual({ raionId: ["r-or"], localitateId: ["or"] });
   });
 });

@@ -228,3 +228,16 @@ export type EndedListing = {
   chisinauSectorName: string | null;
   endedAt: string;
 };
+
+// Mirrors Imova.Contracts.Listings.ListingPlaceDto: one place on the home page's map — a whole
+// municipality (kind "raion": Chișinău, Bălți, Bender) or a town/village (kind "localitate").
+export type ListingPlace = {
+  kind: "raion" | "localitate";
+  id: string;
+  raionId: string;
+  nameRo: string;
+  nameRu: string | null;
+  count: number;
+  latitude: number | null;
+  longitude: number | null;
+};

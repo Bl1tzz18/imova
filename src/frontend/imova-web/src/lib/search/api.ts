@@ -28,3 +28,9 @@ export async function searchListings(state: SearchState): Promise<SearchResults 
 export async function searchMapListings(state: SearchState): Promise<SearchResults | null> {
   return fetchResults("/api/v1/listings/search/map", toQueryString(state));
 }
+
+// The home page's row: the newest Active listings (the search's default order) and how many there
+// are in all — without loading every listing.
+export async function newestListings(count: number): Promise<SearchResults | null> {
+  return fetchResults("/api/v1/listings/search", `pageSize=${count}`);
+}
