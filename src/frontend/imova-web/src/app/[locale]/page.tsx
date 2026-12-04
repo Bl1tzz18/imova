@@ -10,6 +10,9 @@ import { LinkButton } from "@/components/ui/Button";
 import { getListingPlaces } from "@/lib/home/api";
 import { newestListings } from "@/lib/search/api";
 import { NEWEST_COUNT } from "@/components/home/HomeBrowse";
+import { jsonLdScript } from "@/lib/listing/seo";
+import { siteJsonLd } from "@/lib/seo/siteJsonLd";
+import { siteUrl } from "@/lib/site";
 
 // The home page in each language, under its own address (title, description and share card come
 // from the layout).
@@ -19,11 +22,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [newest, places, t, tCommon] = await Promise.all([
+  const [newest, places, t, tCommon, tMeta] = await Promise.all([
     newestListings(NEWEST_COUNT),
     getListingPlaces(),
     getTranslations("Home"),
     getTranslations("Common"),
+    getTranslations("Meta"),
   ]);
   if (!newest) throw new Error("Failed to fetch the newest listings");
 
@@ -42,6 +46,10 @@ export default async function Home() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd(siteUrl(), tMeta("siteDescription"))) }}
+      />
       <main className="flex-1">
         <Hero />
 

@@ -217,16 +217,23 @@ address onto that segment (next-intl, `src/i18n/routing.ts`), after renewing the
   anything narrower is `noindex, follow` (`lib/search/indexing.ts`).
 - **Emails and Telegram** link to the recipient's language (`AppOptions.WebUrl(path, language)`).
 - **Share card:** pages without their own image use `public/images/og-default.jpg` (1200×630).
+- **The site itself:** the home page carries schema.org `Organization` + `WebSite` JSON-LD
+  (`lib/seo/siteJsonLd.ts` — name, logo, contact@imova.md; add each social profile to
+  `SOCIAL_PROFILES` once it exists, it becomes `sameAs`). `/llms.txt` (`lib/seo/llmsTxt.ts`) is a
+  short English summary of the site and its public pages for AI assistants. AI crawlers aren't
+  blocked in robots.txt, on purpose.
 
-### After launch: search engines
+### Search engines
 
-Tracked as Jira **KAN-33**. On launch day, once `https://imova.md` is live (`SITE_URL` and
+Tracked as Jira **KAN-33**. Once `https://imova.md` is live (`SITE_URL` and
 `App:WebBaseUrl` = `https://imova.md`):
 
 1. Check `https://imova.md/robots.txt` ends with `Sitemap: https://imova.md/sitemap.xml` (localhost
    there means `SITE_URL` isn't set) and that `/sitemap.xml` opens.
-2. **Google Search Console** — add a *Domain* property `imova.md`, verify with the DNS TXT record at
-   the registrar, then *Sitemaps* → submit `sitemap.xml`.
+2. **Google Search Console** — add a *Domain* property `imova.md`, verify with its DNS TXT record:
+   the zone is in Azure, so add the `google-site-verification=…` value to `apex_txt_extra` in
+   `infra/shared/terraform.tfvars` and apply `shared` (keep the record afterwards — removing it
+   unverifies the property). Then *Sitemaps* → submit `sitemap.xml`.
 3. **Bing Webmaster Tools** — *Import from Google Search Console*.
 4. **Yandex Webmaster** — add `https://imova.md`, verify, add the sitemap.
 5. A week later: Search Console → *Pages* shows listings being indexed (about 3 × the active
