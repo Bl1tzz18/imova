@@ -143,6 +143,15 @@ then asks for approval. CI on `main` always runs to the end, so you see which co
 requests (and forks) never reach the CD part: only a push to this repo's `main` (the `production`
 environment accepts deployments from `main` only).
 
+**A release isn't atomic:** the apps move one after another, and each one's old revision keeps
+running until the new one is ready. For a few minutes the old web app talks to the new API, and two
+Worker replicas may poll the Telegram bot at once (the poller logs that 409 as a warning and
+retries). So never remove or reshape an API endpoint in the same deploy that stops the web app from
+using it. Ship the web app without the call first, then delete the route in a later deploy. The same
+goes for renamed or newly required fields. On 2026-11-30 the unpaged `GET /api/v1/listings` was
+deleted together with its last caller, and the old web revision got 405s on the home page for a few
+minutes.
+
 **By hand:** Actions → CI/CD → Run workflow (branch `main`) — for a redeploy of the current commit,
 or with `what`:
 
