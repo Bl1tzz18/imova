@@ -101,8 +101,13 @@ resource "azurerm_monitor_metric_alert" "home_down" {
   tags = local.tags
 }
 
-# Any exception, or any error log (e.g. a Worker job that failed), in the last 15 minutes. One rule
+# An error log (e.g. a Worker job that failed) or a web-app exception in the last 15 minutes. One rule
 # for both (each log rule costs ~$0.50/month); at most one email per hour.
+# What counts: anything logged at Error or above, and every exception from the web app (Next.js
+# reports them without a level). Not counted: an exception logged as a warning (the Telegram poller's
+# retried polls — a 409 while two Worker revisions overlap during a deploy, a 502, a dropped long
+# poll), and the API's/Worker's level-less exceptions, which are the HttpClient/Npgsql spans' own
+# record of a failed outgoing call — when such a failure matters, the code logs it as an error too.
 resource "azurerm_monitor_scheduled_query_rules_alert_v2" "errors" {
   count = var.error_alert_enabled && var.alert_email != null ? 1 : 0
 
@@ -121,7 +126,7 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "errors" {
   criteria {
     query                   = <<-KQL
       union
-        (exceptions),
+        (exceptions | where severityLevel >= 3 or (isnull(severityLevel) and cloud_RoleName == "imova-web")),
         (traces | where severityLevel >= 3)
       | where cloud_RoleName in ("imova-web", "imova-api", "imova-worker")
     KQL
